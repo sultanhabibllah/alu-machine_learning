@@ -1,0 +1,26 @@
+#!/usr/bin/env python3
+"""Performs grayscale convolution with custom padding."""
+
+import numpy as np
+
+
+def convolve_grayscale_padding(images, kernel, padding):
+    """Performs convolution with custom zero padding."""
+    m, h, w = images.shape
+    kh, kw = kernel.shape
+    ph, pw = padding
+
+    oh = h + 2 * ph - kh + 1
+    ow = w + 2 * pw - kw + 1
+
+    padded = np.pad(images, ((0, 0), (ph, ph), (pw, pw)),
+                    mode='constant', constant_values=0)
+
+    output = np.zeros((m, oh, ow))
+
+    for i in range(oh):
+        for j in range(ow):
+            region = padded[:, i:i + kh, j:j + kw]
+            output[:, i, j] = np.sum(region * kernel, axis=(1, 2))
+
+    return output
